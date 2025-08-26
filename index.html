@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>İngilizce Kelime Oyunu</title>
+<style>
+  body {
+    background: #000;
+    font-family: "Segoe UI", sans-serif;
+    text-align: center;
+    padding: 30px;
+    color: #fff;
+  }
+  h1 {
+    font-size: 3em;
+    color: #8B0000;
+    margin-bottom: 30px;
+  }
+  #game {
+    background: #111;
+    border-radius: 15px;
+    padding: 20px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+  }
+  input {
+    font-size: 1em;
+    padding: 10px;
+    width: 60%;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: none;
+  }
+  button {
+    font-size: 1em;
+    padding: 10px 15px;
+    margin: 5px;
+    background-color: #ff3399;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #ff66bb;
+  }
+  #message {
+    margin-top: 15px;
+    font-size: 1.2em;
+    color: #ffcc00;
+  }
+</style>
+</head>
+<body>
+<h1>İngilizce Kelime Oyunu</h1>
+
+<div id="level-selection">
+  <p>Oyun seviyesini seç:</p>
+  <button onclick="startGame('Kolay')">Kolay</button>
+  <button onclick="startGame('Orta')">Orta</button>
+  <button onclick="startGame('Zor')">Zor</button>
+  <button onclick="startGame('Karışık')">Karışık</button>
+</div>
+
+<div id="game"></div>
+
+<script>
+const levels = {
+  "Kolay": [
+    {tr:"armut", en:"pear"}, {tr:"muz", en:"banana"}, {tr:"portakal", en:"orange"}, {tr:"çilek", en:"strawberry"},
+  {tr:"üzüm", en:"grape"}, {tr:"karpuz", en:"watermelon"}, {tr:"domates", en:"tomato"}, {tr:"salatalık", en:"cucumber"},
+  {tr:"patates", en:"potato"}, {tr:"soğan", en:"onion"}, {tr:"sarımsak", en:"garlic"}, {tr:"biber", en:"pepper"},
+  {tr:"çorap", en:"sock"}, {tr:"pantolon", en:"trousers"}, {tr:"gömlek", en:"shirt"}, {tr:"etek", en:"skirt"},
+  {tr:"şapka", en:"hat"}, {tr:"atkı", en:"scarf"}, {tr:"eldiven", en:"glove"}, {tr:"mont", en:"jacket"},
+  {tr:"araba", en:"car"}, {tr:"bisiklet", en:"bicycle"}, {tr:"otobüs", en:"bus"}, {tr:"tren", en:"train"},
+  {tr:"uçak", en:"plane"}, {tr:"gemi", en:"ship"}, {tr:"balık", en:"fish"}, {tr:"kuş", en:"bird"},
+  {tr:"inek", en:"cow"}, {tr:"at", en:"horse"}, {tr:"tavuk", en:"chicken"}, {tr:"koyun", en:"sheep"},
+  {tr:"çorba", en:"soup"}, {tr:"ekmek", en:"bread"}, {tr:"peynir", en:"cheese"}, {tr:"yumurta", en:"egg"},
+  {tr:"süt", en:"milk"}, {tr:"dondurma", en:"ice cream"}, {tr:"bal", en:"honey"}, {tr:"şeker", en:"sugar"},
+  {tr:"tuvalet", en:"toilet"}, {tr:"banyo", en:"bathroom"}, {tr:"mutfak", en:"kitchen"}, {tr:"oda", en:"room"},
+  {tr:"kapı", en:"door"}, {tr:"pencere", en:"window"}, {tr:"masa", en:"table"}, {tr:"sandalye", en:"chair"},
+  {tr:"yatak", en:"bed"}, {tr:"lamba", en:"lamp"} ,{tr:"çanta", en:"bag"}, {tr:"sandal", en:"sandal"}, {tr:"ayakkabı", en:"shoe"}, 
+  {tr:"terlik",        en:"slipper"},   {tr:"kolye", en:"necklace"}, {tr:"küpe", en:"earring"}, {tr:"bilezik", en:"bracelet"}, 
+  {tr:"şekerleme", en:"candy"},{tr:"çikolata", en:"chocolate"}, {tr:"sakız", en:"gum"}, {tr:"bisküvi", en:"biscuit"}, {tr:"kek", en:"cake"},
+  {tr:"su", en:"water"}, {tr:"çay", en:"tea"}, {tr:"kahve", en:"coffee"}, {tr:"meyve", en:"fruit"},
+  {tr:"sebze", en:"vegetable"}, {tr:"ağaç", en:"tree"}, {tr:"çiçek", en:"flower"}, {tr:"yaprak", en:"leaf"},
+  {tr:"taş", en:"stone"}, {tr:"kum", en:"sand"}, {tr:"toprak", en:"soil"}, {tr:"güneş", en:"sun"},
+  {tr:"ay", en:"moon"}, {tr:"yıldız", en:"star"}, {tr:"bulut", en:"cloud"}, {tr:"yağmur", en:"rain"},
+  {tr:"kar", en:"snow"}, {tr:"rüzgar", en:"wind"}, {tr:"deniz", en:"sea"}, {tr:"göl", en:"lake"},
+  {tr:"nehir", en:"river"}, {tr:"dağ", en:"mountain"}, {tr:"vadi", en:"valley"}, {tr:"tepe", en:"hill"},
+  {tr:"kaplumbağa", en:"turtle"}, {tr:"ayı", en:"bear"}, {tr:"tilki", en:"fox"}, {tr:"fare", en:"mouse"},
+  {tr:"kedi yavrusu", en:"kitten"}, {tr:"köpek yavrusu", en:"puppy"}, {tr:"kuş yavrusu", en:"chick"}, {tr:"balık yavrusu", en:"fry"},
+  {tr:"karınca", en:"ant"}, {tr:"kelebek", en:"butterfly"}, {tr:"arı", en:"bee"}, {tr:"çim", en:"grass"}
+  ],
+  "Orta": [
+    {tr:"telefon kulaklığı", en:"headphones"}, {tr:"klavye", en:"keyboard"}, {tr:"fare", en:"mouse"}, {tr:"monitör", en:"monitor"},
+  {tr:"çalışma masası", en:"desk"}, {tr:"saat", en:"clock"}, {tr:"ayakkabı bağcığı", en:"shoelace"}, {tr:"elma suyu", en:"apple juice"},
+  {tr:"meyve suyu", en:"fruit juice"}, {tr:"sebze suyu", en:"vegetable juice"}, {tr:"yağmur yağışı", en:"rainfall"}, {tr:"gökkuşağı", en:"rainbow"},
+  {tr:"kar fırtınası", en:"snowstorm"}, {tr:"deniz yıldızı", en:"starfish"}, {tr:"köprü", en:"bridge"}, {tr:"dağ", en:"mountain"},
+  {tr:"nehir", en:"river"}, {tr:"göl", en:"lake"}, {tr:"orman", en:"forest"}, {tr:"çöl", en:"desert"},
+  {tr:"okyanus", en:"ocean"}, {tr:"plaj", en:"beach"}, {tr:"şehir merkezi", en:"downtown"}, {tr:"mahalle", en:"neighborhood"},
+  {tr:"alışveriş merkezi", en:"mall"}, {tr:"market", en:"market"}, {tr:"sinema salonu", en:"cinema"}, {tr:"tiyatro", en:"theatre"},
+  {tr:"müze", en:"museum"}, {tr:"kütüphane", en:"library"}, {tr:"restoran", en:"restaurant"}, {tr:"kafe", en:"cafe"},
+  {tr:"spor salonu", en:"gym"}, {tr:"havuz", en:"pool"}, {tr:"bahçe", en:"garden"}, {tr:"park", en:"park"},
+  {tr:"tren istasyonu", en:"train station"}, {tr:"otobüs durağı", en:"bus stop"}, {tr:"havaalanı", en:"airport"}, {tr:"liman", en:"port"},
+  {tr:"kedi maması", en:"cat food"}, {tr:"köpek maması", en:"dog food"}, {tr:"kuş yemi", en:"bird seed"}, {tr:"balık yemi", en:"fish food"},
+  {tr:"oyuncak araba", en:"toy car"}, {tr:"oyuncak bebek", en:"doll"}, {tr:"lego", en:"lego"}, {tr:"puzzle", en:"puzzle"},
+  {tr:"boyama kitabı", en:"coloring book"}, {tr:"kalem kutusu", en:"pencil case"},{tr:"saksı bitkisi", en:"potted plant"}, 
+  {tr:"duvar saati", en:"wall clock"}, {tr:"masa lambası", en:"desk lamp"}, {tr:"kitaplık", en:"bookshelf"},
+  {tr:"çekyat", en:"sofa bed"}, {tr:"gardırop", en:"wardrobe"}, {tr:"ayna", en:"mirror"}, {tr:"halı", en:"carpet"},
+  {tr:"perde", en:"curtain"}, {tr:"yastık", en:"pillow"}, {tr:"battaniye", en:"blanket"}, {tr:"nevresim", en:"bed sheet"},
+  {tr:"çamaşır makinesi", en:"washing machine"}, {tr:"bulaşık makinesi", en:"dishwasher"}, {tr:"fırın", en:"oven"}, {tr:"mikrodalga", en:"microwave"},
+  {tr:"buzdolabı", en:"fridge"}, {tr:"elektrikli süpürge", en:"vacuum cleaner"}, {tr:"ütü", en:"iron"}, {tr:"tıraş makinesi", en:"razor"},
+  {tr:"saç kurutma makinesi", en:"hair dryer"}, {tr:"telefon kablosu", en:"phone cord"}, {tr:"şarj cihazı", en:"charger"}, 
+  {tr:"kulaklık kablosu", en:"headphone cord"},
+  {tr:"fotoğraf makinesi", en:"camera"}, {tr:"tripod", en:"tripod"}, {tr:"çadır", en:"tent"}, {tr:"uyku tulumu", en:"sleeping bag"},
+  {tr:"kamp ocağı", en:"camp stove"}, {tr:"pusula", en:"compass"}, {tr:"harita", en:"map"}, {tr:"fener", en:"flashlight"},
+  {tr:"yağmurluk", en:"raincoat"}, {tr:"bot", en:"boot"}, {tr:"kask", en:"helmet"}, {tr:"el feneri", en:"torch"},
+  {tr:"not defteri", en:"notebook"}, {tr:"kalem", en:"pencil"}, {tr:"silgi", en:"eraser"}, {tr:"kalemtraş", en:"sharpener"},
+  {tr:"kitap ayracı", en:"bookmark"}, {tr:"okul çantası", en:"school bag"}, {tr:"defter", en:"notebook"}, {tr:"resim defteri", en:"sketchbook"},
+  {tr:"sulu boya", en:"watercolor"}, {tr:"pastel boya", en:"pastel"}, {tr:"fırça", en:"brush"}, {tr:"tuval", en:"canvas"}
+  ],
+  "Zor": [
+   {tr:"bilim kurgu romanı", en:"science fiction novel"}, {tr:"psikoloji kitabı", en:"psychology book"}, 
+    {tr:"astronomi dergisi", en:"astronomy magazine"}, {tr:"biyoloji laboratuvarı", en:"biology lab"},
+    {tr:"kimya deneyi", en:"chemistry experiment"}, {tr:"fizik formülü", en:"physics formula"}, {tr:"matematik problemi", en:"math problem"},  
+    {tr:"tarih araştırması", en:"history research"}, {tr:"coğrafya haritası", en:"geography map"}, {tr:"mühendislik projesi", en:"engineering project"}, 
+    {tr:"yazılım geliştirme", en:"software development"}, {tr:"web tasarımı", en:"web design"}, {tr:"veritabanı yönetimi", en:"database management"}, 
+    {tr:"yapay zeka algoritması", en:"artificial intelligence algorithm"}, {tr:"makine öğrenimi", en:"machine learning"}, {tr:"derin öğrenme", en:"deep learning"},
+    {tr:"siber güvenlik", en:"cyber security"}, {tr:"kripto para", en:"cryptocurrency"}, {tr:"blockchain teknolojisi", en:"blockchain technology"},           
+    {tr:"robotik kollar", en:"robotic arms"}, {tr:"uzay araştırmaları", en:"space research"}, {tr:"meteoroloji tahmini", en:"weather forecast"},
+    {tr:"deniz biyolojisi", en:"marine biology"}, {tr:"nöroloji çalışması", en:"neurology study"}, {tr:"genetik mühendisliği", en:"genetic engineering"}, 
+    {tr:"biyoinformatik", en:"bioinformatics"}, {tr:"nanoteknoloji", en:"nanotechnology"}, {tr:"kuantum fiziği", en:"quantum physics"},
+    {tr:"astronot eğitimi", en:"astronaut training"}, {tr:"uzay teleskobu", en:"space telescope"}, {tr:"yıldız haritası", en:"star chart"}, 
+    {tr:"gökbilim gözlemi", en:"astronomical observation"}, {tr:"klasik müzik eseri", en:"classical music piece"}, {tr:"modern sanat galerisi", en:"modern art gallery"}, 
+    {tr:"tarihsel roman", en:"historical novel"}, {tr:"epik şiir", en:"epic poem"}, {tr:"felsefi deneme", en:"philosophical essay"}, {tr:"biyografi kitabı", en:"biography book"}, 
+    {tr:"politik analiz", en:"political analysis"}, {tr:"ekonomi raporu", en:"economic report"}, {tr:"sosyal psikoloji", en:"social psychology"}, 
+    {tr:"davranış bilimleri", en:"behavioral sciences"}, {tr:"etik kuramı", en:"theory of ethics"}, {tr:"kültürel antropoloji", en:"cultural anthropology"},
+    {tr:"dilbilim araştırması", en:"linguistic research"}, {tr:"arkeoloji kazısı", en:"archaeological excavation"}, {tr:"paleontoloji çalışması", en:"paleontology study"}, 
+    {tr:"meteor gözlemi", en:"meteor observation"}, {tr:"havacılık teknolojisi", en:"aviation technology"}, {tr:"denizaltı tasarımı", en:"submarine design"},
+    {tr:"uzay mekiği", en:"space shuttle"}, {tr:"uydu görüntüsü", en:"satellite image"}, {tr:"güneş enerjisi", en:"solar energy"}, {tr:"rüzgar türbini", en:"wind turbine"},
+    {tr:"hidroelektrik santrali", en:"hydroelectric plant"}, {tr:"jeotermal enerji", en:"geothermal energy"}, {tr:"nükleer enerji", en:"nuclear energy"}, 
+    {tr:"biyokütle enerjisi", en:"biomass energy"}, {tr:"tıp araştırması", en:"medical research"}, {tr:"kanser tedavisi", en:"cancer treatment"}, 
+    {tr:"kalp cerrahisi", en:"heart surgery"}, {tr:"beyin cerrahisi", en:"brain surgery"}, {tr:"göz testi", en:"eye test"}, {tr:"işitme testi", en:"hearing test"}, 
+    {tr:"dil terapisi", en:"speech therapy"}, {tr:"fizik tedavi", en:"physical therapy"}, {tr:"yapay kalp", en:"artificial heart"}, 
+    {tr:"organ nakli", en:"organ transplant"}, {tr:"genetik araştırma", en:"genetic research"}, {tr:"DNA dizilimi", en:"DNA sequencing"},
+    {tr:"robot cerrahi", en:"robotic surgery"}, {tr:"biyoinformatik analizi", en:"bioinformatics analysis"}, {tr:"kuantum hesaplama", en:"quantum computing"}, 
+    {tr:"nano robot", en:"nano robot"}, {tr:"yıldız haritası analizi", en:"star chart analysis"}, {tr:"meteorolojik simülasyon", en:"weather simulation"}, 
+    {tr:"volkan araştırması", en:"volcano research"}, {tr:"deprem simülasyonu", en:"earthquake simulation"}, {tr:"uzay teleskopu gözlemi", en:"space telescope observation"}, 
+    {tr:"gökbilimsel veri analizi", en:"astronomical data analysis"}, {tr:"modern fizik deneyleri", en:"modern physics experiments"}, {tr:"kimyasal reaksiyon", en:"chemical reaction"}, 
+    {tr:"biyolojik deney", en:"biological experiment"}, {tr:"ekoloji çalışması", en:"ecology study"}, {tr:"arazi ölçümü", en:"land survey"}, {tr:"topografik harita", en:"topographic map"}, 
+    {tr:"uzay araştırmaları merkezi", en:"space research center"}, {tr:"robot teknolojisi", en:"robot technology"}, {tr:"yapay zeka uygulaması", en:"AI application"}, {tr:"veri analizi", en:"data analysis"}, 
+    {tr:"matematiksel modelleme", en:"mathematical modeling"}, {tr:"istatistiksel hesaplama", en:"statistical computation"}, {tr:"finansal analiz", en:"financial analysis"}, 
+    {tr:"ekonomik modelleme", en:"economic modeling"}, {tr:"psikolojik test", en:"psychological test"}, {tr:"sosyolojik araştırma", en:"sociological research"}, 
+    {tr:"antropolojik inceleme", en:"anthropological study"}, {tr:"arkeolojik keşif", en:"archaeological discovery"}, {tr:"dilbilimsel çözümleme", en:"linguistic analysis"}, 
+    {tr:"kültürel inceleme", en:"cultural study"}
+  ]
+};
+
+let currentLevel = "";
+let score = 0;
+let wrongAttempts = 0;
+let currentWord;
+let remainingWords = { "Kolay": [], "Orta": [], "Zor": [], "Karışık": [] };
+let wrongWords = [];
+
+function startGame(level) {
+  document.getElementById("level-selection").style.display = "none";
+  score = 0;
+  wrongWords = [];
+  
+  if(level === "Karışık") {
+    remainingWords["Karışık"] = [...levels.Kolay, ...levels.Orta, ...levels.Zor];
+    currentLevel = "Karışık";
+  } else {
+    remainingWords[level] = [...levels[level]];
+    currentLevel = level;
+  }
+  pickWord();
+}
+
+function pickWord() {
+  let list = remainingWords[currentLevel];
+  if(list.length === 0 && wrongWords.length > 0) {
+    list = [...wrongWords];
+    wrongWords = [];
+  }
+  if(list.length === 0) {
+    document.getElementById("game").innerHTML = `<p>Tüm kelimeleri tamamladın! Puan: ${score}</p>`;
+    return;
+  }
+  const index = Math.floor(Math.random() * list.length);
+  currentWord = list.splice(index, 1)[0];
+  
+  document.getElementById("game").innerHTML = `
+    <p>Seviye: ${currentLevel}</p>
+    <p>Puan: ${score}</p>
+    <p>Türkçe Kelime: <strong>${currentWord.tr}</strong></p>
+    <input type="text" id="guess" placeholder="İngilizcesini yaz">
+    <button onclick="checkGuess()">Tahmin Et</button>
+    <div id="message"></div>
+  `;
+  wrongAttempts = 0;
+}
+
+function checkGuess() {
+  const userGuess = document.getElementById("guess").value.trim().toLowerCase();
+  if(userGuess === currentWord.en.toLowerCase()) {
+    score += 10;
+    document.getElementById("message").textContent = "Doğru! 🎉 Yeni kelime geliyor...";
+    setTimeout(pickWord, 1000);
+  } else {
+    wrongAttempts++;
+    if(wrongAttempts >= 2) {
+      document.getElementById("message").textContent = `Yanlış! Doğru cevap: ${currentWord.en}`;
+      wrongWords.push(currentWord);
+      setTimeout(pickWord, 2000);
+    } else {
+      document.getElementById("message").textContent = "Yanlış, tekrar dene 😅";
+    }
+  }
+}
+</script>
+</body>
+</html>
